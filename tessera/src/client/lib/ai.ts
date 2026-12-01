@@ -48,6 +48,16 @@ export function generateFromFile(file: File, fields: { count: number; termLang: 
   return api<AiGenerateResponse>('/api/ai/generate', { method: 'POST', body: form, signal });
 }
 
+/** Several photos (pages of the same notes) become one deck. */
+export function generateFromPhotos(files: File[], fields: { count: number; termLang: string; definitionLang: string }, signal?: AbortSignal) {
+  const form = new FormData();
+  for (const file of files) form.append('file', file);
+  form.set('count', String(fields.count));
+  form.set('termLang', fields.termLang);
+  form.set('definitionLang', fields.definitionLang);
+  return api<AiGenerateResponse>('/api/ai/generate', { method: 'POST', body: form, signal });
+}
+
 export const suggest = (input: Partial<AiSuggestInput> & Pick<AiSuggestInput, 'kind' | 'term'>) =>
   api<AiTextResponse>('/api/ai/suggest', { method: 'POST', body: input });
 

@@ -37,6 +37,25 @@ describe('AI card generation', () => {
     expect((await user.get('/api/ai/usage')).used).toBe(1);
   });
 
+  it('turns several photos of notes into one deck, up to the limit', async () => {
+    const user = await createUser();
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    const send = (n: number) => {
+      const form = new FormData();
+      for (let i = 0; i < n; i++) form.append('file', new File([png], `page${i + 1}.png`, { type: 'image/png' }));
+      form.set('count', '10');
+      return app.request('/api/ai/generate', { method: 'POST', headers: { cookie: user.cookie }, body: form });
+    };
+    const ok = await send(3);
+    expect(ok.status).toBe(200);
+    const deck = await ok.json();
+    expect(deck.cards.length).toBeGreaterThan(0);
+    expect(deck.usage.used).toBe(1);
+    const tooMany = await send(7);
+    expect(tooMany.status).toBe(400);
+    expect((await tooMany.json()).error.code).toBe('too_many_files');
+  });
+
   it('requires a confirmed email and a signed-in user', async () => {
     const unverified = await createUser({ verified: false });
     const res = await unverified.request('POST', '/api/ai/generate', { source: 'topic', text: 'Volcanoes', count: 5 });

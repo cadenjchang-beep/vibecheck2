@@ -1,10 +1,11 @@
-import { Flame, Layers, Plus, RotateCcw, Target } from 'lucide-react';
+import { Camera, Flame, Layers, Plus, RotateCcw, Target } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { SetSummary } from '@shared/api';
 import { SetCard, SetCardSkeleton, SetGrid } from '@/components/set-card';
 import { Button } from '@/components/ui/button';
 import { EmptyState, ProgressBar } from '@/components/ui/feedback';
+import { useAiAvailable } from '@/lib/ai';
 import { useI18n } from '@/lib/i18n';
 import { useUser } from '@/lib/me';
 import { usePageTitle } from '@/lib/page';
@@ -51,6 +52,7 @@ function Widget({ icon, title, children, action }: { icon: ReactNode; title: str
 
 /** The signed-in start page: today's streak, goal and reviews, then the sets to jump back into. */
 export default function Home() {
+  const aiAvailable = useAiAvailable();
   const { t } = useI18n();
   usePageTitle(t('nav.home'));
   const user = useUser();
@@ -123,6 +125,21 @@ export default function Home() {
             )}
           </Widget>
         </div>
+      ) : null}
+
+      {aiAvailable ? (
+        <Link
+          to="/sets/photo"
+          className="mt-6 flex items-center gap-4 rounded-2xl border border-primary/30 bg-primary-soft p-4 text-primary-soft-foreground transition-colors hover:border-primary"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-hidden="true">
+            <Camera className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">{t('photo.promoTitle')}</span>
+            <span className="block text-sm">{t('photo.promoBody')}</span>
+          </span>
+        </Link>
       ) : null}
 
       {loading ? (

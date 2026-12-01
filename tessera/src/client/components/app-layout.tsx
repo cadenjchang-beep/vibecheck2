@@ -18,6 +18,7 @@ import {
   UserPlus,
   WifiOff,
   Sparkles,
+  Camera,
 } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router';
@@ -133,6 +134,14 @@ function CreateMenu({ user }: { user: MeUser }) {
             {t('nav.newSet')}
           </Link>
         </MenuItem>
+        {aiAvailable ? (
+          <MenuItem asChild>
+            <Link to="/sets/photo">
+              <Camera aria-hidden="true" />
+              {t('photo.menu')}
+            </Link>
+          </MenuItem>
+        ) : null}
         {aiAvailable ? (
           <MenuItem asChild>
             <Link to="/sets/new?ai=1">

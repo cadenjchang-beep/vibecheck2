@@ -84,6 +84,7 @@ export const router = createBrowserRouter([
               { path: 'classes/:id', lazy: async () => ({ Component: (await import('./routes/classes')).ClassPage }) },
               { path: 'join/:code', lazy: async () => ({ Component: (await import('./routes/classes')).JoinPage }) },
               { path: 'sets/new', lazy: page(() => import('./routes/set-editor')) },
+              { path: 'sets/photo', lazy: page(() => import('./routes/photo-deck')) },
               { path: 'sets/:id/edit', lazy: page(() => import('./routes/set-editor')) },
             ],
           },

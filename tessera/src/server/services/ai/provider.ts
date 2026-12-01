@@ -7,7 +7,8 @@ export type GenerateSource =
   | { kind: 'notes'; text: string }
   | { kind: 'topic'; text: string }
   | { kind: 'pdf'; data: Uint8Array; name: string }
-  | { kind: 'image'; data: Uint8Array; mediaType: ImageMediaType; name: string };
+  /** One or more photos, for example several pages of the same notes. */
+  | { kind: 'images'; images: Array<{ data: Uint8Array; mediaType: ImageMediaType }>; name: string };
 
 export interface GenerateRequest {
   source: GenerateSource;

@@ -51,6 +51,11 @@ repository root is separate and untouched.
   cards.
 - **Library:** dashboard with due cards and recent and starred sets, folders,
   full-text search and browsing public sets by subject.
+- **Photo to deck:** take or choose photos of notes (up to six pages,
+  handwriting included); they are shrunk on the device, read by Claude, shown
+  for a quick check, and saved as a set that opens straight into Learn or
+  Flashcards.
+- **Sample library:** two ready-made public sets for every subject.
 - **AI (Claude):** make cards from notes, a topic, a PDF or an image, with
   every card reviewed before it is added and labelled as AI-generated;
   suggested definitions, examples and memory tricks; AI-written wrong answers
@@ -153,6 +158,7 @@ The client needs none: it gets its configuration from `/api/me`.
 | `MIGRATE_ON_START` | no | Apply pending migrations when the server starts. Default on in preview |
 | `SEED_DEMO` | no | Load the demo accounts and sample sets at start-up. Default on in preview, refused in production |
 | `APP_VERSION` | no | Build identifier reported by `/api/health`; the Docker build sets it from the commit |
+| `SAMPLE_LIBRARY` | no | Loads public sample sets, two for every subject, owned by a "Tessera Library" account nobody can sign into. Default on in preview; on in `render.yaml` |
 | `OWNER_EMAIL` | no | Owner mode: only these addresses (comma-separated) can sign up, and they get Premium and a confirmed email |
 | `STORAGE_DRIVER=database` | no | Keeps uploads in PostgreSQL, for hosts without a persistent disk |
 
@@ -186,6 +192,7 @@ The client needs none: it gets its configuration from `/api/me`.
 | `npm run db:generate` | Generates a SQL migration from `src/server/db/schema.ts` |
 | `npm run db:migrate` | Applies pending migrations |
 | `npm run db:seed` | Loads sample accounts and sets (safe to repeat) |
+| `npm run db:library` | Loads the public sample library, two sets per subject (safe to repeat) |
 | `npm run check` | Typecheck, translation catalogues, unused code and colour contrast, as CI runs them |
 | `npm run check:i18n` | Every translation key is used, and every key used exists |
 | `npm run check:unused` | Unused files, exports and dependencies (knip) |

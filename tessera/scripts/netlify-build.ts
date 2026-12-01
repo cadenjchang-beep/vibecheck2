@@ -36,4 +36,5 @@ if (!env.DATABASE_URL) {
 }
 run('node', ['dist/server/db/migrate.js'], env);
 if (env.APP_ENV === 'preview' && process.env.SEED_DEMO !== '0') run('node', ['dist/server/db/seed.js'], env);
+else if (process.env.SAMPLE_LIBRARY === '1') run('node', ['dist/server/db/seed-library.js'], env);
 console.log(`Netlify build ready: ${env.APP_ENV} at ${env.APP_URL}`);

@@ -67,6 +67,8 @@ const schema = z.object({
   SEED_DEMO: optional,
   /** Build identifier reported by /api/health, such as a commit hash. */
   APP_VERSION: optional,
+  /** Load the public sample sets, two per subject (default: on in preview). */
+  SAMPLE_LIBRARY: optional,
   /** Owner mode: only these addresses (comma-separated) may sign up, and they get Premium. */
   OWNER_EMAIL: optional,
   /** Database connections per server instance. Keep it small on serverless hosts. */
@@ -165,6 +167,7 @@ export function parseEnv(source: Record<string, string | undefined>) {
     indexable: !preview,
     migrateOnStart: on(e.MIGRATE_ON_START, preview),
     seedDemo,
+    sampleLibrary: on(e.SAMPLE_LIBRARY, preview),
     version: e.APP_VERSION ?? 'dev',
     warnings,
     // Only the origin: a path here would move every route, sign-in included.

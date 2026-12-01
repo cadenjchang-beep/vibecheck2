@@ -89,7 +89,8 @@ function formatMessage(template: string, vars: MessageVars | undefined, locale: 
       const formatted = new Intl.NumberFormat(locale).format(count);
       out += formatMessage(chosen.replace(/#/g, formatted), vars, locale);
     } else {
-      const name = body.trim();
+      // "{count}" or "{count, number}": numbers are always formatted for the locale.
+      const name = body.split(',')[0]!.trim();
       const value = vars?.[name];
       out += typeof value === 'number' ? new Intl.NumberFormat(locale).format(value) : (value ?? `{${name}}`);
     }

@@ -12,6 +12,8 @@ export type AiSource = (typeof AI_SOURCES)[number];
 export const AI_CARD_COUNT = { min: 3, max: 50, default: 15 } as const;
 /** Cards whose wrong answers one distractor request may write. */
 export const AI_DISTRACTOR_BATCH = 100;
+/** Photos one generation request may include (pages of the same notes). */
+export const AI_MAX_PHOTOS = 6;
 
 const lang = z.string().trim().max(12).optional();
 const short = (max: number) => z.string().trim().max(max);
