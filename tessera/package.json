@@ -29,7 +29,8 @@
     "check:unused": "knip --no-progress",
     "check": "npm run typecheck && npm run check:i18n && npm run check:unused && npm run check:contrast",
     "preview": "node scripts/preview.mjs",
-    "netlify:build": "tsx scripts/netlify-build.ts"
+    "netlify:build": "tsx scripts/netlify-build.ts",
+    "db:library": "tsx --env-file-if-exists=.env src/server/db/seed-library.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

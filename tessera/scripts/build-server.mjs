@@ -3,7 +3,7 @@
 import { build } from 'esbuild';
 
 await build({
-  entryPoints: ['src/server/main.ts', 'src/server/db/migrate.ts', 'src/server/db/seed.ts'],
+  entryPoints: ['src/server/main.ts', 'src/server/db/migrate.ts', 'src/server/db/seed.ts', 'src/server/db/seed-library.ts'],
   outdir: 'dist/server',
   bundle: true,
   platform: 'node',

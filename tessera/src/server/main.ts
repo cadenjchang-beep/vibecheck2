@@ -16,6 +16,11 @@ if (env.migrateOnStart) {
   log.info('migrations applied');
 }
 if (ownerEmails.length) await syncOwnerAccounts();
+// The demo seed below loads the library too.
+if (env.sampleLibrary && !env.seedDemo) {
+  const { seedLibrary } = await import('./db/library');
+  await seedLibrary();
+}
 if (env.seedDemo) {
   const { seedDemo } = await import('./db/demo');
   await seedDemo();

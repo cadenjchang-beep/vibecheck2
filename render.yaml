@@ -30,6 +30,8 @@ services:
         value: "1"
       - key: DATABASE_POOL_MAX
         value: "5"
+      - key: SAMPLE_LIBRARY
+        value: "1"
 
 databases:
   - name: tessera-db

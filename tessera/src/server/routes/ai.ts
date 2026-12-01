@@ -8,6 +8,7 @@ import {
   type AiTextResponse,
 } from '@shared/ai';
 import { LIMITS } from '@shared/constants';
+import { AI_MAX_PHOTOS } from '@shared/ai';
 import { Hono } from 'hono';
 import { optionalViewer, parseJson, parseWith, requireViewer, type AppEnv } from '../http/context';
 import { badRequest } from '../http/errors';
@@ -30,15 +31,24 @@ function tidy(cards: { term: string; definition: string }[]) {
     });
 }
 
-async function fileSource(file: File): Promise<GenerateSource> {
-  if (file.size === 0) throw badRequest('empty_file', 'That file is empty.');
-  if (file.size > LIMITS.aiUploadBytes) throw badRequest('file_too_large', 'Use a file under 8 MB.');
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const name = file.name.slice(0, MAX_LEN) || 'file';
-  if (new TextDecoder().decode(bytes.subarray(0, 5)) === '%PDF-') return { kind: 'pdf', data: bytes, name };
-  const sniffed = sniffMedia(bytes);
-  if (sniffed?.kind === 'image') return { kind: 'image', data: bytes, mediaType: sniffed.mime as ImageMediaType, name };
-  throw badRequest('unsupported_file', 'Use a PDF or a PNG, JPEG, WebP or GIF image.');
+/** One PDF, or up to AI_MAX_PHOTOS images (pages of the same notes). Types are checked from the bytes. */
+async function fileSource(files: File[]): Promise<GenerateSource> {
+  if (files.length > AI_MAX_PHOTOS) throw badRequest('too_many_files', `Use up to ${AI_MAX_PHOTOS} photos at a time.`);
+  const read = await Promise.all(
+    files.map(async (file) => {
+      if (file.size === 0) throw badRequest('empty_file', 'That file is empty.');
+      if (file.size > LIMITS.aiUploadBytes) throw badRequest('file_too_large', 'Use files under 8 MB.');
+      return { file, bytes: new Uint8Array(await file.arrayBuffer()) };
+    }),
+  );
+  const name = read[0]!.file.name.slice(0, MAX_LEN) || 'file';
+  if (read.length === 1 && new TextDecoder().decode(read[0]!.bytes.subarray(0, 5)) === '%PDF-') return { kind: 'pdf', data: read[0]!.bytes, name };
+  const images = read.map(({ bytes }) => {
+    const sniffed = sniffMedia(bytes);
+    if (sniffed?.kind !== 'image') throw badRequest('unsupported_file', 'Use a PDF, or PNG, JPEG, WebP or GIF images.');
+    return { data: bytes, mediaType: sniffed.mime as ImageMediaType };
+  });
+  return { kind: 'images', images, name };
 }
 
 export const aiRoutes = new Hono<AppEnv>()
@@ -49,14 +59,15 @@ export const aiRoutes = new Hono<AppEnv>()
     let source: GenerateSource;
     let fields: { count: number; termLang?: string; definitionLang?: string };
     if ((c.req.header('content-type') ?? '').startsWith('multipart/form-data')) {
-      const form = await c.req.parseBody();
-      if (!(form.file instanceof File)) throw badRequest('validation_error', 'Choose a file.');
+      const form = await c.req.parseBody({ all: true });
+      const files = [form.file].flat().filter((f): f is File => f instanceof File);
+      if (files.length === 0) throw badRequest('validation_error', 'Choose a file.');
       fields = parseWith(aiGenerateFileFieldsSchema, {
         count: form.count,
         termLang: typeof form.termLang === 'string' ? form.termLang : undefined,
         definitionLang: typeof form.definitionLang === 'string' ? form.definitionLang : undefined,
       });
-      source = await fileSource(form.file);
+      source = await fileSource(files);
     } else {
       const input = await parseJson(c, aiGenerateTextSchema);
       fields = input;

@@ -121,9 +121,21 @@ export const anthropicProvider: AiProvider = {
     if (source.kind === 'pdf') {
       content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: Buffer.from(source.data).toString('base64') } });
       content.push({ type: 'text', text: `Write flashcards from the attached document "${escapeTags(source.name)}".` });
-    } else if (source.kind === 'image') {
-      content.push({ type: 'image', source: { type: 'base64', media_type: source.mediaType, data: Buffer.from(source.data).toString('base64') } });
-      content.push({ type: 'text', text: 'Write flashcards from the study material in this image (notes, a slide, a textbook page or a diagram).' });
+    } else if (source.kind === 'images') {
+      for (const image of source.images) {
+        content.push({ type: 'image', source: { type: 'base64', media_type: image.mediaType, data: Buffer.from(image.data).toString('base64') } });
+      }
+      content.push({
+        type: 'text',
+        text: [
+          source.images.length > 1
+            ? `These ${source.images.length} photos are pages of the same study or research notes, in order.`
+            : 'This photo shows study or research notes, a slide, a textbook page or a diagram.',
+          'Read everything carefully, including handwriting, margin notes, tables and labelled diagrams.',
+          'Write flashcards for the key terms, concepts, definitions, findings, methods, names, dates and figures it contains.',
+          'Leave out anything you cannot read with confidence rather than guessing. Suggest a title that names the topic.',
+        ].join(' '),
+      });
     } else if (source.kind === 'topic') {
       content.push({ type: 'text', text: `Write flashcards about this topic:\n<material>${escapeTags(source.text)}</material>` });
     } else {

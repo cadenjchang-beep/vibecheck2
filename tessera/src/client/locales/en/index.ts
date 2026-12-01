@@ -14,6 +14,7 @@ import listen from './listen.json';
 import match from './match.json';
 import nav from './nav.json';
 import onboarding from './onboarding.json';
+import photo from './photo.json';
 import print from './print.json';
 import review from './review.json';
 import search from './search.json';
@@ -27,5 +28,5 @@ import test from './test.json';
 import upgrade from './upgrade.json';
 
 /** English is the source catalogue: every key must exist here. */
-const en = { common, nav, auth, onboarding, errors, landing, sets, editor, subjects, stages, print, study, flashcards, learn, test, match, review, listen, legal, home, folders, search, stats, settings, ai, classes, upgrade };
+const en = { common, nav, auth, onboarding, errors, landing, sets, editor, subjects, stages, print, study, flashcards, learn, test, match, review, listen, legal, home, folders, search, stats, settings, ai, classes, upgrade, photo };
 export default en;

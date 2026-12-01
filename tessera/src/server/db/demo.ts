@@ -38,4 +38,9 @@ export async function seedDemo(): Promise<void> {
   for (const user of Object.values(SEED_USERS)) await ensureUser(user);
   const { seedContent } = await import('./seed-content');
   await seedContent();
+  const { env } = await import('../env');
+  if (env.sampleLibrary) {
+    const { seedLibrary } = await import('./library');
+    await seedLibrary();
+  }
 }
